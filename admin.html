@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chant Database Manager</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/">← Back to player</a>
+      <h1>Chant Database Manager</h1>
+      <p>Manage playback environments and their chant URLs.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="environments-title">
+      <h2 id="environments-title">Environments</h2>
+      <form id="environment-form" class="inline-form">
+        <label for="environment-name">Environment name</label>
+        <input id="environment-name" name="name" maxlength="100" required>
+        <button type="submit">Add environment</button>
+        <button type="button" class="secondary hidden" id="cancel-environment">Cancel edit</button>
+      </form>
+      <p id="environment-message" class="message" aria-live="polite"></p>
+      <ul id="environment-list" class="environment-list"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="items-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="items-title">Chant items</h2>
+          <p>Each row connects chant metadata and a URL to one environment.</p>
+        </div>
+        <button type="button" id="new-item">Add chant item</button>
+      </div>
+      <p id="item-message" class="message" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Chant</th>
+              <th>Category</th>
+              <th>Environment</th>
+              <th>Chant URL</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="item-list"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="item-dialog">
+    <form id="item-form">
+      <div class="section-heading">
+        <h2 id="item-dialog-title">Add chant item</h2>
+        <button type="button" class="icon-button" id="close-dialog" aria-label="Close">×</button>
+      </div>
+      <label for="chant-name">Chant name</label>
+      <input id="chant-name" name="chantName" maxlength="300" required>
+      <label for="chant-category">Category</label>
+      <input id="chant-category" name="category" maxlength="150" required>
+      <label for="chant-environment">Environment</label>
+      <select id="chant-environment" name="environmentId" required></select>
+      <label for="chant-url">Chant URL</label>
+      <input id="chant-url" name="chantURL" maxlength="2048" required>
+      <label for="textual-origin">Textual origin</label>
+      <textarea id="textual-origin" name="textualOrigin" rows="2"></textarea>
+      <label for="recording-source">Likely recording source</label>
+      <textarea id="recording-source" name="likelyRecordingSource" rows="2"></textarea>
+      <label for="copyright-status">Copyright status</label>
+      <input id="copyright-status" name="copyrightStatus" maxlength="500">
+      <p id="dialog-message" class="message" aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="button" class="secondary" id="cancel-dialog">Cancel</button>
+        <button type="submit" id="save-item">Save chant item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/admin.js" defer></script>
+</body>
+</html>

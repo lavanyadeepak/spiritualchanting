@@ -48,3 +48,23 @@ Contact the maintainer (@lavanyadeepak) for public-domain sources or curated lis
 
 ### Copyrights
 Audio files are user-provided. The maintainer makes no claim of ownership over any recordings. Users are responsible for ensuring their audio files comply with applicable copyright laws.
+
+---
+
+### Node Server and Chant Database
+
+`index.html` still opens by double-click. For the database-backed player and manager, install dependencies and migrate the database once:
+
+```bash
+npm install
+npm run db:migrate
+npm start          # http://localhost:3080
+```
+
+Open `http://localhost:3080/admin` to add, edit, list, and delete environments and chant items. The manager is restricted to requests from the same computer. Environment names are stored in the `Environments` table; the player uses `Local` by default and `Production` when `NODE_ENV=production`. Set `CHANT_ENVIRONMENT` to select another configured environment.
+
+The migration removes `Chantings.ChantURL`, adds the chant relationship and foreign keys to `ChantItems`, then imports URLs from `chants/data/chants.data.js` into `Local` and `chants/data/chant.prod.json` into `Production`. Existing chant metadata and database rows are preserved; repeated migrations do not overwrite existing item URLs.
+
+Put local audio files in `chants/<category>/name.mp3` and reload the player. Audio files not represented by a local database item continue to appear with placeholder attribution.
+
+The database path defaults to `chants/chants.db`; set `CHANTS_DATABASE` to use a different file.
