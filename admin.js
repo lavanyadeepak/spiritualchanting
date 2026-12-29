@@ -15,6 +15,19 @@ let environments = [];
 let items = [];
 let editingEnvironmentId = null;
 let editingItemId = null;
+let currentPage = 1;
+let pageSize = 25;
+
+const filters = {
+  chant: document.querySelector('#filter-chant'),
+  category: document.querySelector('#filter-category'),
+  environment: document.querySelector('#filter-environment'),
+  url: document.querySelector('#filter-url')
+};
+const paginationSummary = document.querySelector('#pagination-summary');
+const pageNumber = document.querySelector('#page-number');
+const previousPage = document.querySelector('#previous-page');
+const nextPage = document.querySelector('#next-page');
 
 async function request(url, options = {}) {
   const response = await fetch(url, {
@@ -79,7 +92,15 @@ function renderEnvironments() {
 
 function renderItems() {
   itemList.replaceChildren();
-  for (const item of items) {
+  const values = items.filter(item => Object.entries(filters).every(([key, input]) =>
+    String(item[key === 'chant' ? 'chantName' : key === 'url' ? 'chantURL' : key + (key === 'environment' ? 'Name' : '')] || '')
+      .toLowerCase().includes(input.value.trim().toLowerCase())
+  ));
+  const totalPages = Math.max(1, Math.ceil(values.length / pageSize));
+  currentPage = Math.min(currentPage, totalPages);
+  const start = (currentPage - 1) * pageSize;
+  const pageItems = values.slice(start, start + pageSize);
+  for (const item of pageItems) {
     const row = document.createElement('tr');
     for (const value of [item.chantName, item.category, item.environmentName, item.chantURL]) {
       const cell = document.createElement('td');
@@ -103,6 +124,12 @@ function renderItems() {
     row.append(actions);
     itemList.append(row);
   }
+  paginationSummary.textContent = values.length
+    ? `Showing ${start + 1}-${Math.min(start + pageSize, values.length)} of ${values.length}`
+    : 'No chant items found';
+  pageNumber.textContent = `Page ${currentPage} of ${totalPages}`;
+  previousPage.disabled = currentPage === 1;
+  nextPage.disabled = currentPage === totalPages;
 }
 
 async function loadData() {
@@ -201,4 +228,36 @@ document.querySelector('#item-dialog').addEventListener('click', event => {
 loadData().catch(error => {
   showMessage(itemMessage, error.message, true);
   showMessage(environmentMessage, 'Could not load database content.', true);
+});
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(button => {
+      const selected = button === tab;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-selected', String(selected));
+    });
+    document.querySelectorAll('.admin-section').forEach(section => {
+      section.classList.toggle('hidden', section.id !== tab.dataset.section);
+    });
+  });
+});
+
+Object.values(filters).forEach(input => input.addEventListener('input', () => {
+  currentPage = 1;
+  renderItems();
+}));
+document.querySelector('#page-size').addEventListener('change', event => {
+  pageSize = Number(event.target.value);
+  currentPage = 1;
+  renderItems();
+});
+previousPage.addEventListener('click', () => {
+  if (currentPage > 1) {
+    currentPage -= 1;
+    renderItems();
+  }
+});
+nextPage.addEventListener('click', () => {
+  currentPage += 1;
+  renderItems();
 });

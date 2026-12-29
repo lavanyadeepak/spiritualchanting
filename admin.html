@@ -14,7 +14,12 @@
       <p>Manage playback environments and their chant URLs.</p>
     </header>
 
-    <section class="panel" aria-labelledby="environments-title">
+    <nav class="admin-nav" aria-label="Admin sections">
+      <button type="button" class="nav-tab active" data-section="environments-section" aria-selected="true">Environments</button>
+      <button type="button" class="nav-tab" data-section="items-section" aria-selected="false">Chant Items</button>
+    </nav>
+
+    <section id="environments-section" class="panel admin-section" aria-labelledby="environments-title">
       <h2 id="environments-title">Environments</h2>
       <form id="environment-form" class="inline-form">
         <label for="environment-name">Environment name</label>
@@ -26,7 +31,7 @@
       <ul id="environment-list" class="environment-list"></ul>
     </section>
 
-    <section class="panel" aria-labelledby="items-title">
+    <section id="items-section" class="panel admin-section hidden" aria-labelledby="items-title">
       <div class="section-heading">
         <div>
           <h2 id="items-title">Chant items</h2>
@@ -35,9 +40,15 @@
         <button type="button" id="new-item">Add chant item</button>
       </div>
       <p id="item-message" class="message" aria-live="polite"></p>
+      <div class="grid-filters" aria-label="Filter chant items by column">
+        <label>Chant<input type="search" id="filter-chant" placeholder="Filter chant"></label>
+        <label>Category<input type="search" id="filter-category" placeholder="Filter category"></label>
+        <label>Environment<input type="search" id="filter-environment" placeholder="Filter environment"></label>
+        <label>Chant URL<input type="search" id="filter-url" placeholder="Filter URL"></label>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead>
+          <thead class="sticky-header">
             <tr>
               <th>Chant</th>
               <th>Category</th>
@@ -48,6 +59,20 @@
           </thead>
           <tbody id="item-list"></tbody>
         </table>
+      </div>
+      <div class="pagination" aria-label="Chant item pagination">
+        <span id="pagination-summary"></span>
+        <div class="pagination-controls">
+          <label for="page-size">Rows per page</label>
+          <select id="page-size">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+          </select>
+          <button type="button" class="secondary" id="previous-page">Previous</button>
+          <span id="page-number" aria-live="polite">Page 1 of 1</span>
+          <button type="button" class="secondary" id="next-page">Next</button>
+        </div>
       </div>
     </section>
   </main>
