@@ -10,6 +10,9 @@ const itemForm = document.querySelector('#item-form');
 const itemMessage = document.querySelector('#item-message');
 const dialogMessage = document.querySelector('#dialog-message');
 const itemDialogTitle = document.querySelector('#item-dialog-title');
+const validateLinksButton = document.querySelector('#validate-links');
+const linkValidationMessage = document.querySelector('#link-validation-message');
+const linkValidationResults = document.querySelector('#link-validation-results');
 
 let environments = [];
 let items = [];
@@ -182,6 +185,76 @@ async function loadData() {
   renderItems();
 }
 
+function getLocalChantUrl(value) {
+  try {
+    const url = new URL(value, window.location.href);
+    return url.origin === window.location.origin && url.pathname.startsWith('/chants/')
+      ? url
+      : null;
+  } catch {
+    return /^(?:\.\/)?chants\//i.test(value.trim()) ? false : null;
+  }
+}
+
+async function validateLocalLinks() {
+  validateLinksButton.disabled = true;
+  linkValidationResults.replaceChildren();
+  linkValidationResults.classList.add('hidden');
+
+  const links = items.map(item => ({ item, url: getLocalChantUrl(item.chantURL) }))
+    .filter(link => link.url !== null);
+  if (!links.length) {
+    showMessage(linkValidationMessage, 'No local chant links to validate.');
+    validateLinksButton.disabled = false;
+    return;
+  }
+
+  showMessage(linkValidationMessage, `Checking 0 of ${links.length} local links…`);
+  const failures = [];
+  let nextIndex = 0;
+  let completed = 0;
+  const checkLink = async () => {
+    while (nextIndex < links.length) {
+      const { item, url } = links[nextIndex++];
+      let failure = null;
+      if (url === false) {
+        failure = 'Invalid local URL';
+      } else {
+        try {
+          const response = await fetch(url.href, { method: 'HEAD', cache: 'no-store' });
+          if (!response.ok) failure = `HTTP ${response.status}`;
+        } catch {
+          failure = 'Could not reach link';
+        }
+      }
+      if (failure) failures.push({ item, failure });
+      completed += 1;
+      showMessage(linkValidationMessage, `Checked ${completed} of ${links.length} local links…`);
+    }
+  };
+
+  try {
+    await Promise.all(Array.from({ length: Math.min(6, links.length) }, checkLink));
+    if (!failures.length) {
+      showMessage(linkValidationMessage, `All ${links.length} local links are available.`);
+      return;
+    }
+    showMessage(
+      linkValidationMessage,
+      `${failures.length} of ${links.length} local links could not be reached.`,
+      true
+    );
+    linkValidationResults.replaceChildren(...failures.map(({ item, failure }) => {
+      const result = document.createElement('li');
+      result.textContent = `${item.chantName} (${item.environmentName}): ${item.chantURL} — ${failure}`;
+      return result;
+    }));
+    linkValidationResults.classList.remove('hidden');
+  } finally {
+    validateLinksButton.disabled = false;
+  }
+}
+
 async function deleteEnvironment(environment) {
   if (!confirm(`Delete environment "${environment.name}"?`)) return;
   try {
@@ -245,6 +318,7 @@ itemDialog.addEventListener('close', stopPreview);
 document.querySelector('#preview-url').addEventListener('click', event =>
   togglePreview(itemForm.elements.chantURL.value.trim(), event.target, dialogMessage));
 document.querySelector('#new-item').addEventListener('click', () => openItemEditor());
+validateLinksButton.addEventListener('click', validateLocalLinks);
 document.querySelector('#close-dialog').addEventListener('click', () => itemDialog.close());
 document.querySelector('#cancel-dialog').addEventListener('click', () => itemDialog.close());
 

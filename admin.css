@@ -167,3 +167,5 @@ td.missing { background: #FBF3DC; }
 .grid-filters label.check { align-self: end; }
 .check input { width: auto; margin-right: 6px; }
 :focus-visible { outline: 3px solid #C9A24A; outline-offset: 2px; }
+.link-validation-results { max-height: 240px; overflow: auto; padding-left: 24px; }
+.link-validation-results li { margin: 6px 0; overflow-wrap: anywhere; }
