@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chant Database Manager</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/">← Back to player</a>
+      <h1>Chant manager</h1>
+      <p>Keep each chant’s links together, then generate the player’s JSON.</p>
+    </header>
+
+    <nav class="admin-nav" aria-label="Admin sections">
+      <button type="button" class="nav-tab active" data-section="environments-section" aria-selected="true">Environments</button>
+      <button type="button" class="nav-tab" data-section="items-section" aria-selected="false">Chants</button>
+    </nav>
+
+    <section id="environments-section" class="panel admin-section" aria-labelledby="environments-title">
+      <h2 id="environments-title">Environments</h2>
+      <form id="environment-form" class="inline-form">
+        <label for="environment-name">Environment name</label>
+        <input id="environment-name" name="name" maxlength="100" required>
+        <button type="submit">Add environment</button>
+        <button type="button" class="secondary hidden" id="cancel-environment">Cancel edit</button>
+      </form>
+      <p id="environment-message" class="message" aria-live="polite"></p>
+      <ul id="environment-list" class="environment-list"></ul>
+    </section>
+
+    <section id="items-section" class="panel admin-section hidden" aria-labelledby="items-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="items-title">Chants</h2>
+        </div>
+        <div class="section-actions">
+          <select id="export-env" aria-label="Environment to generate"></select>
+          <button type="button" id="download-chants">Generate JSON</button>
+          <button type="button" class="secondary" id="new-item">Add chant</button>
+        </div>
+      </div>
+      <p id="item-message" class="message" aria-live="polite"></p>
+      <div class="grid-filters" aria-label="Filter chant items by column">
+        <label>Chant<input type="search" id="filter-chant" placeholder="Filter chant"></label>
+        <label>Category<input type="search" id="filter-category" placeholder="Filter category"></label>
+        <label>Chant URL<input type="search" id="filter-url" placeholder="Filter URL"></label>
+        <label class="check"><input type="checkbox" id="filter-missing"> Missing links only</label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead class="sticky-header"><tr id="item-head"></tr></thead>
+          <tbody id="item-list"></tbody>
+        </table>
+      </div>
+      <div class="pagination" aria-label="Chant item pagination">
+        <span id="pagination-summary"></span>
+        <div class="pagination-controls">
+          <label for="page-size">Rows per page</label>
+          <select id="page-size">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+          </select>
+          <button type="button" class="secondary" id="previous-page">Previous</button>
+          <span id="page-number" aria-live="polite">Page 1 of 1</span>
+          <button type="button" class="secondary" id="next-page">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="item-dialog">
+    <form id="item-form">
+      <div class="section-heading">
+        <h2 id="item-dialog-title">Add chant item</h2>
+        <button type="button" class="icon-button" id="close-dialog" aria-label="Close">×</button>
+      </div>
+      <label for="chant-name">Chant name</label>
+      <input id="chant-name" name="chantName" maxlength="300" required>
+      <label for="chant-category">Category</label>
+      <input id="chant-category" name="category" maxlength="150" required>
+      <label for="chant-environment">Environment</label>
+      <select id="chant-environment" name="environmentId" required></select>
+      <label for="chant-url">Chant URL</label>
+      <input id="chant-url" name="chantURL" maxlength="2048" required>
+      <button type="button" class="secondary" id="preview-url">▶ Preview</button>
+      <label for="textual-origin">Textual origin</label>
+      <textarea id="textual-origin" name="textualOrigin" rows="2"></textarea>
+      <label for="recording-source">Likely recording source</label>
+      <textarea id="recording-source" name="likelyRecordingSource" rows="2"></textarea>
+      <label for="copyright-status">Copyright status</label>
+      <input id="copyright-status" name="copyrightStatus" maxlength="500">
+      <p id="dialog-message" class="message" aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="button" class="secondary" id="cancel-dialog">Cancel</button>
+        <button type="submit" id="save-item">Save chant item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/admin.js" defer></script>
+  <script src="/admin-download.js" defer></script>
+</body>
+</html>
