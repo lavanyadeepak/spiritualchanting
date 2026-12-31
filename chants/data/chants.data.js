@@ -1,0 +1,2 @@
+//Copy the generate chants json and paste the contents within square brackets of the chants variable below. Make sure to remove the first and last square brackets from the generated json before pasting it here.
+var chantsData = [];
