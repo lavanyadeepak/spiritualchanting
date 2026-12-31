@@ -21,9 +21,10 @@ let pageSize = 25;
 const filters = {
   chant: document.querySelector('#filter-chant'),
   category: document.querySelector('#filter-category'),
-  environment: document.querySelector('#filter-environment'),
   url: document.querySelector('#filter-url')
 };
+const missingOnly = document.querySelector('#filter-missing');
+const exportSelect = document.querySelector('#export-env');
 const paginationSummary = document.querySelector('#pagination-summary');
 const pageNumber = document.querySelector('#page-number');
 const previousPage = document.querySelector('#previous-page');
@@ -56,12 +57,14 @@ function resetEnvironmentForm() {
 function renderEnvironments() {
   environmentList.replaceChildren();
   environmentSelect.replaceChildren();
+  exportSelect.replaceChildren();
 
   for (const environment of environments) {
     const option = document.createElement('option');
     option.value = environment.id;
     option.textContent = environment.name;
     environmentSelect.append(option);
+    exportSelect.append(option.cloneNode(true));
 
     const row = document.createElement('li');
     row.className = 'environment-row';
@@ -90,43 +93,81 @@ function renderEnvironments() {
   }
 }
 
+const preview = new Audio();
+let previewButton = null;
+function stopPreview() {
+  preview.pause();
+  if (previewButton) previewButton.textContent = '▶ Preview';
+  previewButton = null;
+}
+function togglePreview(url, button, message) {
+  const same = previewButton === button;
+  stopPreview();
+  if (same || !url) return;
+  previewButton = button;
+  button.textContent = '■ Stop';
+  preview.src = url;
+  preview.play().catch(() => {
+    if (previewButton !== button) return;
+    stopPreview();
+    showMessage(message, 'Could not play that URL.', true);
+  });
+}
+preview.addEventListener('ended', stopPreview);
+function makeButton(text, className, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener('click', () => onClick(button));
+  return button;
+}
 function renderItems() {
-  itemList.replaceChildren();
-  const values = items.filter(item => Object.entries(filters).every(([key, input]) =>
-    String(item[key === 'chant' ? 'chantName' : key === 'url' ? 'chantURL' : key + (key === 'environment' ? 'Name' : '')] || '')
-      .toLowerCase().includes(input.value.trim().toLowerCase())
-  ));
+  stopPreview();
+  const head = document.querySelector('#item-head');
+  head.replaceChildren(...['Chant', 'Category', ...environments.map(e => e.name)].map(text => {
+    const cell = document.createElement('th');
+    cell.textContent = text;
+    return cell;
+  }));
+  const chants = new Map();
+  for (const item of items) {
+    if (!chants.has(item.chantId)) chants.set(item.chantId, { first: item, links: new Map() });
+    chants.get(item.chantId).links.set(item.environmentId, item);
+  }
+  const has = (value, input) => String(value || '').toLowerCase().includes(input.value.trim().toLowerCase());
+  const values = [...chants.values()].filter(({ first, links }) =>
+    has(first.chantName, filters.chant) && has(first.category, filters.category)
+    && has([...links.values()].map(link => link.chantURL).join(' '), filters.url)
+    && (!missingOnly.checked || environments.some(e => !links.has(e.id))));
   const totalPages = Math.max(1, Math.ceil(values.length / pageSize));
   currentPage = Math.min(currentPage, totalPages);
   const start = (currentPage - 1) * pageSize;
-  const pageItems = values.slice(start, start + pageSize);
-  for (const item of pageItems) {
+  itemList.replaceChildren(...values.slice(start, start + pageSize).map(({ first, links }) => {
     const row = document.createElement('tr');
-    for (const value of [item.chantName, item.category, item.environmentName, item.chantURL]) {
-      const cell = document.createElement('td');
-      cell.textContent = value || '';
-      if (value === item.chantURL) cell.className = 'url';
-      row.append(cell);
+    for (const value of [first.chantName, first.category]) row.insertCell().textContent = value || '';
+    for (const environment of environments) {
+      const cell = row.insertCell();
+      cell.className = 'url';
+      const link = links.get(environment.id);
+      if (!link) {
+        cell.classList.add('missing');
+        cell.append(makeButton('Add link', 'secondary', () =>
+          openItemEditor({ ...first, id: null, environmentId: environment.id, chantURL: '' })));
+        continue;
+      }
+      const url = document.createElement('div');
+      url.textContent = link.chantURL;
+      cell.append(url,
+        makeButton('▶ Preview', 'secondary', button => togglePreview(link.chantURL, button, itemMessage)),
+        makeButton('Edit', 'secondary', () => openItemEditor(link)),
+        makeButton('Delete', 'danger', () => deleteItem(link)));
     }
-
-    const actions = document.createElement('td');
-    actions.className = 'actions';
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.textContent = 'Edit';
-    edit.addEventListener('click', () => openItemEditor(item));
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'danger';
-    remove.textContent = 'Delete';
-    remove.addEventListener('click', () => deleteItem(item));
-    actions.append(edit, remove);
-    row.append(actions);
-    itemList.append(row);
-  }
+    return row;
+  }));
   paginationSummary.textContent = values.length
     ? `Showing ${start + 1}-${Math.min(start + pageSize, values.length)} of ${values.length}`
-    : 'No chant items found';
+    : 'No chants found';
   pageNumber.textContent = `Page ${currentPage} of ${totalPages}`;
   previousPage.disabled = currentPage === 1;
   nextPage.disabled = currentPage === totalPages;
@@ -166,7 +207,7 @@ async function deleteItem(item) {
 
 function openItemEditor(item = null) {
   editingItemId = item?.id ?? null;
-  itemDialogTitle.textContent = item ? 'Edit chant item' : 'Add chant item';
+  itemDialogTitle.textContent = item?.id ? 'Edit chant item' : 'Add chant item';
   itemForm.elements.chantName.value = item?.chantName ?? '';
   itemForm.elements.category.value = item?.category ?? '';
   itemForm.elements.environmentId.value = item?.environmentId ?? environments[0]?.id ?? '';
@@ -199,6 +240,10 @@ environmentForm.addEventListener('submit', async event => {
 });
 
 cancelEnvironment.addEventListener('click', resetEnvironmentForm);
+missingOnly.addEventListener('change', () => { currentPage = 1; renderItems(); });
+itemDialog.addEventListener('close', stopPreview);
+document.querySelector('#preview-url').addEventListener('click', event =>
+  togglePreview(itemForm.elements.chantURL.value.trim(), event.target, dialogMessage));
 document.querySelector('#new-item').addEventListener('click', () => openItemEditor());
 document.querySelector('#close-dialog').addEventListener('click', () => itemDialog.close());
 document.querySelector('#cancel-dialog').addEventListener('click', () => itemDialog.close());

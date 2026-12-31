@@ -1,8 +1,8 @@
 :root {
   color-scheme: light;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #24292f;
-  background: #f3f5f8;
+  font-family: 'Mukta Malar', system-ui, sans-serif;
+  color: #132B29;
+  background: #F6F8F6;
 }
 
 * { box-sizing: border-box; }
@@ -16,7 +16,7 @@ main {
 
 header { margin-bottom: 24px; }
 
-header a { color: #285d91; }
+header a { color: #0F3D3A; }
 
 h1 { margin: 12px 0 4px; }
 
@@ -65,7 +65,7 @@ input, select, textarea {
 button {
   border: 0;
   border-radius: 6px;
-  background: #285d91;
+  background: #0F3D3A;
   color: white;
   cursor: pointer;
   font: inherit;
@@ -73,11 +73,11 @@ button {
   white-space: nowrap;
 }
 
-button:hover { background: #1d476f; }
+button:hover { background: #1B5550; }
 
 button.secondary { background: #e8edf2; color: #263648; }
 
-button.danger { background: #a73636; }
+button.danger { background: #A3262A; }
 
 button.icon-button { padding: 4px 10px; font-size: 1.4rem; }
 
@@ -137,7 +137,7 @@ dialog::backdrop { background: #14233788; }
 }
 .admin-nav { display: flex; gap: 4px; border-bottom: 1px solid #dfe4ea; }
 .nav-tab { background: transparent; border-radius: 6px 6px 0 0; color: #4a5664; font-weight: 600; }
-.nav-tab:hover, .nav-tab.active { background: #285d91; color: #fff; }
+.nav-tab:hover, .nav-tab.active { background: #0F3D3A; color: #fff; }
 .admin-section { margin-top: 0; }
 .grid-filters { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(130px, 1fr)); margin: 14px 0 18px; }
 .grid-filters label { margin: 0; }
@@ -156,3 +156,14 @@ dialog::backdrop { background: #14233788; }
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+
+h1, h2 { color: #0F3D3A; }
+.panel { border-top: 4px solid #C9A24A; }
+button.secondary { background: #E3ECEA; color: #0F3D3A; }
+td.url { min-width: 240px; }
+td.url button { margin: 6px 6px 0 0; }
+td.missing { background: #FBF3DC; }
+.section-actions select { width: auto; }
+.grid-filters label.check { align-self: end; }
+.check input { width: auto; margin-right: 6px; }
+:focus-visible { outline: 3px solid #C9A24A; outline-offset: 2px; }

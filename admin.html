@@ -10,13 +10,13 @@
   <main>
     <header>
       <a href="/">← Back to player</a>
-      <h1>Chant Database Manager</h1>
-      <p>Manage playback environments and their chant URLs.</p>
+      <h1>Chant manager</h1>
+      <p>Keep each chant’s links together, then generate the player’s JSON.</p>
     </header>
 
     <nav class="admin-nav" aria-label="Admin sections">
       <button type="button" class="nav-tab active" data-section="environments-section" aria-selected="true">Environments</button>
-      <button type="button" class="nav-tab" data-section="items-section" aria-selected="false">Chant Items</button>
+      <button type="button" class="nav-tab" data-section="items-section" aria-selected="false">Chants</button>
     </nav>
 
     <section id="environments-section" class="panel admin-section" aria-labelledby="environments-title">
@@ -34,32 +34,24 @@
     <section id="items-section" class="panel admin-section hidden" aria-labelledby="items-title">
       <div class="section-heading">
         <div>
-          <h2 id="items-title">Chant items</h2>
-          <p>Each row connects chant metadata and a URL to one environment.</p>
+          <h2 id="items-title">Chants</h2>
         </div>
         <div class="section-actions">
-          <button type="button" class="secondary" id="download-chants">Download chant.json</button>
-          <button type="button" id="new-item">Add chant item</button>
+          <select id="export-env" aria-label="Environment to generate"></select>
+          <button type="button" id="download-chants">Generate JSON</button>
+          <button type="button" class="secondary" id="new-item">Add chant</button>
         </div>
       </div>
       <p id="item-message" class="message" aria-live="polite"></p>
       <div class="grid-filters" aria-label="Filter chant items by column">
         <label>Chant<input type="search" id="filter-chant" placeholder="Filter chant"></label>
         <label>Category<input type="search" id="filter-category" placeholder="Filter category"></label>
-        <label>Environment<input type="search" id="filter-environment" placeholder="Filter environment"></label>
         <label>Chant URL<input type="search" id="filter-url" placeholder="Filter URL"></label>
+        <label class="check"><input type="checkbox" id="filter-missing"> Missing links only</label>
       </div>
       <div class="table-wrap">
         <table>
-          <thead class="sticky-header">
-            <tr>
-              <th>Chant</th>
-              <th>Category</th>
-              <th>Environment</th>
-              <th>Chant URL</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+          <thead class="sticky-header"><tr id="item-head"></tr></thead>
           <tbody id="item-list"></tbody>
         </table>
       </div>
@@ -94,6 +86,7 @@
       <select id="chant-environment" name="environmentId" required></select>
       <label for="chant-url">Chant URL</label>
       <input id="chant-url" name="chantURL" maxlength="2048" required>
+      <button type="button" class="secondary" id="preview-url">▶ Preview</button>
       <label for="textual-origin">Textual origin</label>
       <textarea id="textual-origin" name="textualOrigin" rows="2"></textarea>
       <label for="recording-source">Likely recording source</label>

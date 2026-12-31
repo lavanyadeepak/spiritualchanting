@@ -55,10 +55,10 @@ const normalise = url => {
   try { return decodeURIComponent(clean); } catch { return clean; }
 };
 
-function allChants() {
-  const listed = listPlaybackChants(ENVIRONMENT);
+function allChants(environmentName = ENVIRONMENT) {
+  const listed = listPlaybackChants(environmentName);
   const known = new Set(listed.map(chant => normalise(chant.chanturl)));
-  const found = ENVIRONMENT.toLowerCase() === 'local' ? scan(CHANTS)
+  const found = environmentName.toLowerCase() === 'local' ? scan(CHANTS)
     .map(file => path.relative(ROOT, file).split(path.sep))
     .filter(parts => !known.has(parts.join('/')))
     .map(parts => ({
@@ -314,7 +314,7 @@ app.get('/api/download', (req, res) => {
   const environmentId = positiveId(req.query.environmentId, 'Environment ID');
   const environment = database.db.prepare(`SELECT EnvironmentId AS id, EnvironmentName AS name FROM Environments WHERE EnvironmentId = ?`).get(environmentId);
   if (!environment) throw new HttpError(404, 'Environment not found.');
-  const chants = listPlaybackChants(environment.name);
+  const chants = allChants(environment.name);
   const slug = environment.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'environment';
   res.set('Content-Disposition', `attachment; filename="chant-${slug}.json"`);
   res.set('Cache-Control', 'no-store');
