@@ -150,3 +150,9 @@ dialog::backdrop { background: #14233788; }
 .pagination-controls select { width: auto; }
 .pagination button:disabled { cursor: not-allowed; opacity: .5; }
 @media (max-width: 700px) { .grid-filters { grid-template-columns: 1fr 1fr; } .pagination { align-items: stretch; flex-direction: column; } .pagination-controls { flex-wrap: wrap; } }
+ .section-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}

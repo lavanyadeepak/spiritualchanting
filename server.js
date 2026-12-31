@@ -310,3 +310,14 @@ database.initializeDatabase().then(() => {
   console.error(error);
   process.exitCode = 1;
 });
+app.get('/api/download', (req, res) => {
+  const environmentId = positiveId(req.query.environmentId, 'Environment ID');
+  const environment = database.db.prepare(`SELECT EnvironmentId AS id, EnvironmentName AS name FROM Environments WHERE EnvironmentId = ?`).get(environmentId);
+  if (!environment) throw new HttpError(404, 'Environment not found.');
+  const chants = listPlaybackChants(environment.name);
+  const slug = environment.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'environment';
+  res.set('Content-Disposition', `attachment; filename="chant-${slug}.json"`);
+  res.set('Cache-Control', 'no-store');
+  res.type('application/json').send(`${JSON.stringify(chants, null, 2)}\n`);
+});
+app.get('/admin-download.js', localOnly, (req, res) => { res.sendFile(path.join(ROOT, 'admin-download.js')); });

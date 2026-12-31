@@ -37,7 +37,10 @@
           <h2 id="items-title">Chant items</h2>
           <p>Each row connects chant metadata and a URL to one environment.</p>
         </div>
-        <button type="button" id="new-item">Add chant item</button>
+        <div class="section-actions">
+          <button type="button" class="secondary" id="download-chants">Download chant.json</button>
+          <button type="button" id="new-item">Add chant item</button>
+        </div>
       </div>
       <p id="item-message" class="message" aria-live="polite"></p>
       <div class="grid-filters" aria-label="Filter chant items by column">
@@ -106,5 +109,6 @@
   </dialog>
 
   <script src="/admin.js" defer></script>
+  <script src="/admin-download.js" defer></script>
 </body>
 </html>
